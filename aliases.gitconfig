@@ -1,0 +1,24 @@
+# Alias definitions included by .gitconfig.
+[alias]
+  # history
+  lg = log --graph --oneline --decorate
+  last = log -1 HEAD --stat
+  who = shortlog -sn --no-merges
+  amend = commit --amend --no-edit
+  # working tree
+  st = status --short --branch
+  co = checkout
+  sw = switch
+  br = branch --sort=-committerdate --format='%(refname:short) %(committerdate:relative)'
+  unstage = restore --staged
+  # sync
+  up = pull --rebase --autostash
+  pushf = push --force-with-lease
+  fp = !~/.config/git-alias-pack/bin/git-guard force-push
+  fpl = !~/.config/git-alias-pack/bin/git-guard force-push --dry-run
+  # inspection
+  df = diff --stat
+  showst = show --stat --oneline HEAD
+  # maintenance
+  prune = remote prune origin
+  tags = tag --sort=-creatordate
