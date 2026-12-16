@@ -1,0 +1,11 @@
+# Defaults for repositories that include this file.
+[init]
+  defaultBranch = main
+[pull]
+  rebase = true
+[fetch]
+  prune = true
+[push]
+  default = simple
+[include]
+  path = aliases.gitconfig
