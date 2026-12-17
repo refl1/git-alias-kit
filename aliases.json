@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "aliases": [
+    {
+      "name": "lg",
+      "group": "history",
+      "command": "log --graph --oneline --decorate"
+    },
+    {
+      "name": "st",
+      "group": "working-tree",
+      "command": "status --short --branch"
+    },
+    {
+      "name": "up",
+      "group": "sync",
+      "command": "pull --rebase --autostash"
+    },
+    {
+      "name": "amend",
+      "group": "history",
+      "command": "commit --amend --no-edit"
+    },
+    {
+      "name": "unstage",
+      "group": "working-tree",
+      "command": "restore --staged"
+    },
+    {
+      "name": "df",
+      "group": "inspection",
+      "command": "diff --stat"
+    },
+    {
+      "name": "showst",
+      "group": "inspection",
+      "command": "show --stat --oneline HEAD"
+    },
+    {
+      "name": "fp",
+      "group": "guard",
+      "command": "bin/git-guard force-push"
+    },
+    {
+      "name": "fpl",
+      "group": "guard",
+      "command": "bin/git-guard force-push --dry-run"
+    }
+  ],
+  "guard": {
+    "command": "bin/git-guard force-push",
+    "lease": "--force-with-lease",
+    "protected": [
+      "main",
+      "master",
+      "release",
+      "release/*"
+    ]
+  }
+}
