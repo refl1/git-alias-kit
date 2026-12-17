@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: ${0##*/} force-push [--dry-run] [remote] [ref]" >&2
+}
+
+die() {
+  local code=$1
+  shift
+  echo "${0##*/}: $*" >&2
+  exit "$code"
+}
+
+protected_branch() {
+  case "$1" in
+    main|master|release|release/*) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+current_branch() {
+  if ! git symbolic-ref --quiet --short HEAD 2>/dev/null; then
+    die 5 'detached HEAD; pass a ref explicitly'
+  fi
+}
+
+main() {
+  local cmd=${1:-}
+  if [[ "$cmd" != force-push ]]; then
+    usage
+    exit 2
+  fi
+  shift
+
+  local dry_run=0
+  local -a positional=()
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --dry-run) dry_run=1 ;;
+      --force|-f) die 3 'raw force flags are blocked; use --force-with-lease' ;;
+      -*) die 2 "unknown option: $arg" ;;
+      *) positional+=("$arg") ;;
+    esac
+  done
+
+  if (( ${#positional[@]} > 2 )); then
+    die 2 'too many arguments'
+  fi
+
+  local remote=${positional[0]:-origin}
+  local ref=${positional[1]:-}
+  if [[ -z "$ref" ]]; then
+    ref=$(current_branch)
+  fi
+  if protected_branch "$ref"; then
+    die 4 "refusing to force-push protected branch: $ref"
+  fi
+
+  local -a push_args=(git push --force-with-lease "$remote" "$ref")
+  if (( dry_run == 1 )) || [[ "${GIT_GUARD_DRY_RUN:-0}" == 1 ]]; then
+    printf '%q' "${push_args[0]}"
+    for arg in "${push_args[@]:1}"; do
+      printf ' %q' "$arg"
+    done
+    echo
+    return 0
+  fi
+  exec "${push_args[@]}"
+}
+
+main "$@"
